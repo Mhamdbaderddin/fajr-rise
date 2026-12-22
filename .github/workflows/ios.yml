@@ -1,0 +1,46 @@
+# Compiles the iPhone app on GitHub's standard macOS runner, which is free for
+# public repositories. The result is unsigned: signing happens on the user's own
+# PC, so no Apple password or key is ever stored here.
+name: iOS build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      FLUTTER_VERSION: 3.50.4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - run: xcodebuild -version
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned app
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qry FajrRise-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FajrRise-unsigned
+          path: build/ipa/FajrRise-unsigned.ipa
+          retention-days: 7

@@ -1,0 +1,49 @@
+# One-time setup, run by hand:
+#  - generates the standard Flutter project files
+#  - checks the AlarmKit code against Apple's real SDK
+# Uses only standard runners, which are free for public repositories.
+name: Bootstrap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  project-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Generate project
+        run: |
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
+          flutter --disable-analytics
+          flutter create --org com.fajrrise --project-name fajr_rise --platforms android,ios --empty "$RUNNER_TEMP/app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: project-files
+          path: |
+            ${{ runner.temp }}/app
+            !${{ runner.temp }}/app/build
+            !${{ runner.temp }}/app/.dart_tool
+          include-hidden-files: true
+          retention-days: 3
+
+  alarmkit-check:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Type-check native alarm code
+        run: |
+          xcodebuild -version
+          # AlarmChannel.swift needs the Flutter framework, so the full app
+          # build checks it later.
+          xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 \
+            -target arm64-apple-ios16.0 \
+            ios/Runner/Alarm/AlarmStore.swift \
+            ios/Runner/Alarm/AlarmIntents.swift \
+            ios/Runner/Alarm/AlarmKitScheduler.swift \
+            ios/Runner/Alarm/SigningInfo.swift
