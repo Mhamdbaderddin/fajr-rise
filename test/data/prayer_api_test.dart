@@ -6,16 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 Map<String, Object> _day(String date, String fajr, String sunrise) => {
-      'timings': {'Fajr': fajr, 'Sunrise': sunrise},
-      'date': {
-        'gregorian': {'date': date},
-      },
-      'meta': {
-        'latitude': 33.89,
-        'longitude': 35.5,
-        'timezone': 'Asia/Beirut',
-      },
-    };
+  'timings': {'Fajr': fajr, 'Sunrise': sunrise},
+  'date': {
+    'gregorian': {'date': date},
+  },
+  'meta': {'latitude': 33.89, 'longitude': 35.5, 'timezone': 'Asia/Beirut'},
+};
 
 String _body(List<Object> days) => jsonEncode({'code': 200, 'data': days});
 
@@ -26,7 +22,8 @@ final _beirut = _body([
 ]);
 
 Matcher _throwsProblem(PrayerApiProblem problem) => throwsA(
-    isA<PrayerApiException>().having((e) => e.problem, 'problem', problem));
+  isA<PrayerApiException>().having((e) => e.problem, 'problem', problem),
+);
 
 void main() {
   test('clock changes give correct instants', () {
@@ -34,8 +31,10 @@ void main() {
     expect(month.timeZone, 'Asia/Beirut');
     expect(month.days[0].fajr, DateTime.utc(2027, 3, 27, 2, 19));
     // The wall clock jumps by almost an hour; the real gap is 2 min under 24 h.
-    expect(month.days[1].fajr.difference(month.days[0].fajr),
-        const Duration(hours: 23, minutes: 58));
+    expect(
+      month.days[1].fajr.difference(month.days[0].fajr),
+      const Duration(hours: 23, minutes: 58),
+    );
   });
 
   test('rejects data that could produce a wrong alarm', () {
@@ -46,24 +45,35 @@ void main() {
       _body([_day('27-03-2027', '04:19 (EET)', '05:33 (EET)')]),
       _body([_day('27-03-2027', '2027-03-27T04:19:00', '2027-03-27T05:33:00')]),
       _body([
-        _day('27-03-2027', '2027-03-27T06:00:00+02:00',
-            '2027-03-27T05:33:00+02:00'),
+        _day(
+          '27-03-2027',
+          '2027-03-27T06:00:00+02:00',
+          '2027-03-27T05:33:00+02:00',
+        ),
       ]),
     ]) {
-      expect(() => parsePrayerMonth(bad),
-          _throwsProblem(PrayerApiProblem.badResponse),
-          reason: bad);
+      expect(
+        () => parsePrayerMonth(bad),
+        _throwsProblem(PrayerApiProblem.badResponse),
+        reason: bad,
+      );
     }
   });
 
   test('sends rounded coordinates and the Jafari method by default', () async {
     late Uri sent;
-    final api = PrayerApi(MockClient((request) async {
-      sent = request.url;
-      return http.Response(_beirut, 200);
-    }));
+    final api = PrayerApi(
+      MockClient((request) async {
+        sent = request.url;
+        return http.Response(_beirut, 200);
+      }),
+    );
     await api.monthAt(
-        latitude: 33.893791, longitude: 35.501777, year: 2027, month: 3);
+      latitude: 33.893791,
+      longitude: 35.501777,
+      year: 2027,
+      month: 3,
+    );
     expect(sent.path, '/v1/calendar/2027/3');
     expect(sent.queryParameters, {
       'latitude': '33.89',
@@ -76,12 +86,17 @@ void main() {
   test('reports server and network problems separately', () async {
     Future<PrayerMonth> call(MockClient client) => PrayerApi(client)
         .monthInCity(city: 'Beirut', country: 'Lebanon', year: 2027, month: 3);
-    await expectLater(call(MockClient((_) async => http.Response('', 503))),
-        _throwsProblem(PrayerApiProblem.busy));
-    await expectLater(call(MockClient((_) async => http.Response('', 400))),
-        _throwsProblem(PrayerApiProblem.rejected));
     await expectLater(
-        call(MockClient((_) async => throw http.ClientException('no network'))),
-        _throwsProblem(PrayerApiProblem.offline));
+      call(MockClient((_) async => http.Response('', 503))),
+      _throwsProblem(PrayerApiProblem.busy),
+    );
+    await expectLater(
+      call(MockClient((_) async => http.Response('', 400))),
+      _throwsProblem(PrayerApiProblem.rejected),
+    );
+    await expectLater(
+      call(MockClient((_) async => throw http.ClientException('no network'))),
+      _throwsProblem(PrayerApiProblem.offline),
+    );
   });
 }

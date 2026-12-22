@@ -4,7 +4,7 @@
 /// daylight-saving changes, so dates and instants are kept as separate types.
 class CalendarDay implements Comparable<CalendarDay> {
   CalendarDay(int year, int month, int day)
-      : _utc = DateTime.utc(year, month, day);
+    : _utc = DateTime.utc(year, month, day);
 
   CalendarDay.of(DateTime local) : this(local.year, local.month, local.day);
 
@@ -31,10 +31,10 @@ class CalendarDay implements Comparable<CalendarDay> {
 
   CalendarDay addDays(int days) => CalendarDay(year, month, day + days);
 
-  int differenceInDays(CalendarDay other) =>
-      _utc.difference(other._utc).inDays;
+  int differenceInDays(CalendarDay other) => _utc.difference(other._utc).inDays;
 
-  String get iso => '${year.toString().padLeft(4, '0')}-'
+  String get iso =>
+      '${year.toString().padLeft(4, '0')}-'
       '${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
 
   @override

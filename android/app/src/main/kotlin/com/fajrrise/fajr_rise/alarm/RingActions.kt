@@ -36,11 +36,13 @@ object RingActions {
         if (!canSnooze(context, alarm)) return false
         val until = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L
         // Same format as PlannedAlarm.fingerprint in Dart.
-        val sound = alarm.fingerprint.split('|').getOrElse(1) { "" }
+        val parts = alarm.fingerprint.split('|')
+        val sound = parts.getOrElse(1) { "" }
+        val tag = parts.getOrElse(4) { "" }
         val next = alarm.copyWith(
             id = alarm.dayPrefix + StoredAlarm.SNOOZE_CODE,
             fireAt = until,
-            fingerprint = "$until|$sound|${alarm.vibrate}|strong",
+            fingerprint = "$until|$sound|${alarm.vibrate}|strong|$tag",
         )
         next.json.put("intensity", "strong")
         try {

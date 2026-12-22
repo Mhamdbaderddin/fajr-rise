@@ -13,8 +13,8 @@ class PrayerDay {
     required this.day,
     required DateTime fajr,
     required DateTime sunrise,
-  })  : fajr = fajr.toUtc(),
-        sunrise = sunrise.toUtc();
+  }) : fajr = fajr.toUtc(),
+       sunrise = sunrise.toUtc();
 
   final CalendarDay day;
 
@@ -64,11 +64,10 @@ class PrayerApi {
     required int year,
     required int month,
     int methodId = jafariMethodId,
-  }) =>
-      _get('/v1/calendar/$year/$month', methodId, {
-        'latitude': latitude.toStringAsFixed(2),
-        'longitude': longitude.toStringAsFixed(2),
-      });
+  }) => _get('/v1/calendar/$year/$month', methodId, {
+    'latitude': latitude.toStringAsFixed(2),
+    'longitude': longitude.toStringAsFixed(2),
+  });
 
   /// Used once to find a city. Later requests use the returned coordinates.
   Future<PrayerMonth> monthInCity({
@@ -77,14 +76,16 @@ class PrayerApi {
     required int year,
     required int month,
     int methodId = jafariMethodId,
-  }) =>
-      _get('/v1/calendarByCity/$year/$month', methodId, {
-        'city': city,
-        'country': country,
-      });
+  }) => _get('/v1/calendarByCity/$year/$month', methodId, {
+    'city': city,
+    'country': country,
+  });
 
   Future<PrayerMonth> _get(
-      String path, int methodId, Map<String, String> place) async {
+    String path,
+    int methodId,
+    Map<String, String> place,
+  ) async {
     final uri = Uri.https('api.aladhan.com', path, {
       ...place,
       'method': '$methodId',

@@ -25,9 +25,9 @@ class FakeEngine implements AlarmEngine {
   Future<DateTime?> signingExpiry() async => expiry;
   @override
   Future<List<SystemAlarm>> list() async => [
-        for (final e in held.entries)
-          SystemAlarm(id: e.key.toUpperCase(), fingerprint: e.value),
-      ];
+    for (final e in held.entries)
+      SystemAlarm(id: e.key.toUpperCase(), fingerprint: e.value),
+  ];
   @override
   Future<void> cancel(String id) async {
     calls.add('cancel');
@@ -102,15 +102,17 @@ void main() {
     expect((await run()).nextIsDependable, isFalse);
   });
 
-  test('a system limit keeps the nearest alarms and reports the rest',
-      () async {
-    engine.limit = 4;
-    final report = await run();
-    expect(report.confirmed, plan.take(4));
-    expect(report.missing, hasLength(5));
-    expect(report.nextIsDependable, isTrue);
-    expect(report.coveredUntil, day.addDays(1));
-  });
+  test(
+    'a system limit keeps the nearest alarms and reports the rest',
+    () async {
+      engine.limit = 4;
+      final report = await run();
+      expect(report.confirmed, plan.take(4));
+      expect(report.missing, hasLength(5));
+      expect(report.nextIsDependable, isTrue);
+      expect(report.coveredUntil, day.addDays(1));
+    },
+  );
 
   test('an alarm after the signature expires is not dependable', () async {
     engine.expiry = plan.first.fireAt.subtract(const Duration(minutes: 1));

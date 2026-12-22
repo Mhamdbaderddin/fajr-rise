@@ -10,8 +10,9 @@ void main() {
       expect(CalendarDay(2026, 12, 31).addDays(1).iso, '2027-01-01');
       expect(CalendarDay(2028, 2, 28).addDays(1).iso, '2028-02-29');
       expect(
-          CalendarDay(2027, 1, 1).differenceInDays(CalendarDay(2026, 12, 22)),
-          10);
+        CalendarDay(2027, 1, 1).differenceInDays(CalendarDay(2026, 12, 22)),
+        10,
+      );
     });
 
     test('rejects malformed and impossible dates', () {
@@ -41,7 +42,9 @@ void main() {
     test('counts back across midnight', () {
       expect(
         recommendedBedtime(
-            DateTime.utc(2026, 12, 23, 5, 20), const Duration(hours: 8)),
+          DateTime.utc(2026, 12, 23, 5, 20),
+          const Duration(hours: 8),
+        ),
         DateTime.utc(2026, 12, 22, 21, 20),
       );
     });
@@ -49,39 +52,54 @@ void main() {
     test('moves gradually and stops at the goal', () {
       final usual = DateTime.utc(2026, 12, 23, 0, 30);
       final goal = DateTime.utc(2026, 12, 22, 21, 20);
-      expect(gradualBedtime(usual: usual, goal: goal),
-          DateTime.utc(2026, 12, 23, 0, 15));
       expect(
-          gradualBedtime(
-              usual: goal.add(const Duration(minutes: 10)), goal: goal),
-          goal);
+        gradualBedtime(usual: usual, goal: goal),
+        DateTime.utc(2026, 12, 23, 0, 15),
+      );
       expect(
-          gradualBedtime(
-              usual: goal.subtract(const Duration(hours: 1)), goal: goal),
-          goal.subtract(const Duration(minutes: 45)));
+        gradualBedtime(
+          usual: goal.add(const Duration(minutes: 10)),
+          goal: goal,
+        ),
+        goal,
+      );
+      expect(
+        gradualBedtime(
+          usual: goal.subtract(const Duration(hours: 1)),
+          goal: goal,
+        ),
+        goal.subtract(const Duration(minutes: 45)),
+      );
     });
 
     test('refuses steps outside 15 to 30 minutes', () {
       final t = DateTime.utc(2026);
       expect(
-          () => gradualBedtime(
-              usual: t, goal: t, step: const Duration(minutes: 45)),
-          throwsArgumentError);
+        () => gradualBedtime(
+          usual: t,
+          goal: t,
+          step: const Duration(minutes: 45),
+        ),
+        throwsArgumentError,
+      );
     });
   });
 
   group('Statistics', () {
-    WakeRecord record(int day, ChallengeOutcome outcome,
-            {int? scanMinutes, bool prayed = false}) =>
-        WakeRecord(
-          day: CalendarDay(2026, 12, day),
-          outcome: outcome,
-          alarmFiredAt: DateTime.utc(2026, 12, day, 3),
-          challengeEndedAt: scanMinutes == null
-              ? null
-              : DateTime.utc(2026, 12, day, 3, scanMinutes),
-          prayerConfirmedAt: prayed ? DateTime.utc(2026, 12, day, 4) : null,
-        );
+    WakeRecord record(
+      int day,
+      ChallengeOutcome outcome, {
+      int? scanMinutes,
+      bool prayed = false,
+    }) => WakeRecord(
+      day: CalendarDay(2026, 12, day),
+      outcome: outcome,
+      alarmFiredAt: DateTime.utc(2026, 12, day, 3),
+      challengeEndedAt: scanMinutes == null
+          ? null
+          : DateTime.utc(2026, 12, day, 3, scanMinutes),
+      prayerConfirmedAt: prayed ? DateTime.utc(2026, 12, day, 4) : null,
+    );
 
     test('no data gives no rates instead of 0%', () {
       final stats = WakeStats.from(const []);

@@ -1,7 +1,15 @@
 import 'calendar_day.dart';
 
 /// How the wake-up challenge ended. An override is never counted as a scan.
-enum ChallengeOutcome { pending, qrCompleted, overridden, missed }
+enum ChallengeOutcome {
+  pending,
+  qrCompleted,
+
+  /// The user had switched the QR challenge off and confirmed being awake.
+  confirmedWithoutQr,
+  overridden,
+  missed,
+}
 
 /// What happened on one morning.
 ///
@@ -27,11 +35,27 @@ class WakeRecord {
   final DateTime? prayerConfirmedAt;
 
   bool get isFinished => outcome != ChallengeOutcome.pending;
+
+  WakeRecord copyWith({
+    DateTime? alarmFiredAt,
+    DateTime? alarmDismissedAt,
+    DateTime? challengeEndedAt,
+    ChallengeOutcome? outcome,
+    DateTime? prayerConfirmedAt,
+  }) => WakeRecord(
+    day: day,
+    alarmFiredAt: alarmFiredAt ?? this.alarmFiredAt,
+    alarmDismissedAt: alarmDismissedAt ?? this.alarmDismissedAt,
+    challengeEndedAt: challengeEndedAt ?? this.challengeEndedAt,
+    outcome: outcome ?? this.outcome,
+    prayerConfirmedAt: prayerConfirmedAt ?? this.prayerConfirmedAt,
+  );
 }
 
 class WakeStats {
   const WakeStats({
     required this.successes,
+    required this.withoutQr,
     required this.missed,
     required this.overridden,
     required this.prayersConfirmed,
@@ -46,7 +70,7 @@ class WakeStats {
     final finished = records.where((r) => r.isFinished).toList()
       ..sort((a, b) => a.day.compareTo(b.day));
 
-    var successes = 0, missed = 0, overridden = 0, prayers = 0;
+    var successes = 0, withoutQr = 0, missed = 0, overridden = 0, prayers = 0;
     var streak = 0, longest = 0;
     final scanTimes = <Duration>[];
 
@@ -61,6 +85,11 @@ class WakeStats {
           if (fired != null && ended != null && !ended.isBefore(fired)) {
             scanTimes.add(ended.difference(fired));
           }
+        case ChallengeOutcome.confirmedWithoutQr:
+          successes++;
+          withoutQr++;
+          streak++;
+          if (streak > longest) longest = streak;
         case ChallengeOutcome.overridden:
           // Being ill or travelling neither extends nor breaks a streak.
           overridden++;
@@ -74,6 +103,7 @@ class WakeStats {
 
     return WakeStats(
       successes: successes,
+      withoutQr: withoutQr,
       missed: missed,
       overridden: overridden,
       prayersConfirmed: prayers,
@@ -86,6 +116,9 @@ class WakeStats {
   }
 
   final int successes;
+
+  /// The part of [successes] on days when the QR challenge was off.
+  final int withoutQr;
   final int missed;
   final int overridden;
   final int prayersConfirmed;
@@ -96,7 +129,11 @@ class WakeStats {
   int get total => successes + missed + overridden;
 
   /// Null when there is nothing to measure yet, which is not the same as 0%.
-  double? get qrCompletionRate => total == 0 ? null : successes / total;
+  double? get qrCompletionRate {
+    final qrDays = total - withoutQr;
+    return qrDays == 0 ? null : (successes - withoutQr) / qrDays;
+  }
+
   double? get prayerCompletionRate =>
       total == 0 ? null : prayersConfirmed / total;
 }

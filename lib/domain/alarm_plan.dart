@@ -24,6 +24,7 @@ class AlarmSettings {
     this.soundId = 'dawn',
     this.vibrate = true,
     this.intensity = AlarmIntensity.progressive,
+    this.configTag = '',
   });
 
   final bool enabled;
@@ -38,6 +39,10 @@ class AlarmSettings {
   final String soundId;
   final bool vibrate;
   final AlarmIntensity intensity;
+
+  /// Changes when anything else stored with an alarm changes, such as the QR
+  /// code or the language, so that already scheduled alarms are replaced.
+  final String configTag;
 }
 
 /// One alarm the operating system should hold.
@@ -49,6 +54,7 @@ class PlannedAlarm {
     required this.soundId,
     required this.vibrate,
     required this.intensity,
+    this.configTag = '',
   }) : fireAt = fireAt.toUtc();
 
   /// The date of the Fajr this alarm belongs to.
@@ -58,12 +64,14 @@ class PlannedAlarm {
   final String soundId;
   final bool vibrate;
   final AlarmIntensity intensity;
+  final String configTag;
 
   String get id => alarmId(day, kind);
 
   /// Changes whenever the OS copy would have to be replaced.
-  String get fingerprint => '${fireAt.millisecondsSinceEpoch}|$soundId|'
-      '$vibrate|${intensity.name}';
+  String get fingerprint =>
+      '${fireAt.millisecondsSinceEpoch}|$soundId|'
+      '$vibrate|${intensity.name}|$configTag';
 
   @override
   String toString() => '${kind.name}@$day ${fireAt.toIso8601String()}';
@@ -87,6 +95,19 @@ AlarmKind? alarmKindOf(String id) {
     if (kind.code == code) return kind;
   }
   return null;
+}
+
+/// The day encoded in one of our own IDs, or null for any other ID.
+CalendarDay? alarmDayOf(String id) {
+  if (alarmKindOf(id) == null) return null;
+  final d = id.substring(24, 32);
+  try {
+    return CalendarDay.parse(
+      '${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6)}',
+    );
+  } on FormatException {
+    return null;
+  }
 }
 
 /// Works out every alarm that should exist after [now].
@@ -118,8 +139,10 @@ List<PlannedAlarm> planAlarms({
         soundId: settings.soundId,
         vibrate: settings.vibrate,
         // Later alarms mean the first one did not work, so they are stronger.
-        intensity:
-            kind == AlarmKind.main ? settings.intensity : AlarmIntensity.strong,
+        intensity: kind == AlarmKind.main
+            ? settings.intensity
+            : AlarmIntensity.strong,
+        configTag: settings.configTag,
       );
 
   final result = <PlannedAlarm>[];
@@ -129,9 +152,9 @@ List<PlannedAlarm> planAlarms({
     if (!settings.weekdays.contains(day.weekday)) continue;
     if (completedDays.contains(day)) continue;
 
-    final wake = fajrByDay[day]!
-        .toUtc()
-        .subtract(Duration(minutes: settings.minutesBeforeFajr));
+    final wake = fajrByDay[day]!.toUtc().subtract(
+      Duration(minutes: settings.minutesBeforeFajr),
+    );
     final backup = settings.backupAfterMinutes;
     final rescue = settings.rescueAfterMinutes;
     final upcoming = [
@@ -155,7 +178,8 @@ List<PlannedAlarm> planAlarms({
   result.sort((a, b) => a.fireAt.compareTo(b.fireAt));
   while (result.length > maxAlarms) {
     final extra = result.lastIndexWhere(
-        (a) => a.kind == AlarmKind.backup || a.kind == AlarmKind.rescue);
+      (a) => a.kind == AlarmKind.backup || a.kind == AlarmKind.rescue,
+    );
     result.removeAt(extra >= 0 ? extra : result.length - 1);
   }
   return result;
