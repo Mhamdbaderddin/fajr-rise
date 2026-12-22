@@ -45,6 +45,11 @@ dump_has() { # pattern, dumpsys arguments
 }
 sleep_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; }
 stopped() { ! adb shell pidof $APP | grep -q '[0-9]'; }
+# Older versions report this only through the start screen shown before unlock.
+still_locked() {
+  dump_has "RUNNING_LOCKED" activity users || dump_has "RUNNING_LOCKED" user ||
+    dump_has "ResumedActivity.*FallbackHome" activity activities
+}
 late() { dbg state | sed -n "s/.*'lateMs':\(-\?[0-9]*\).*/\1/p"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 wait_boot() {
@@ -115,7 +120,7 @@ dbg clear
 dbg schedule --ei seconds 150 --es kind 0001
 adb reboot; sleep 5
 check "restarts" wait_boot
-check "still locked after restart" dump_has "RUNNING_LOCKED" activity users
+check "still locked after restart" still_locked
 check "rings after restart before unlock" wait_for 240 "'ringing':'0001'"
 check "sound after restart" dump_has "state:started.*USAGE_ALARM" audio
 shot after-restart
