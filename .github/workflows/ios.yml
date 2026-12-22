@@ -14,7 +14,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    # GitHub is often short of Macs. Any one of these is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +49,6 @@ jobs:
           cd build/ipa && zip -qry FajrRise-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: FajrRise-unsigned
+          name: FajrRise-unsigned-${{ matrix.mac }}
           path: build/ipa/FajrRise-unsigned.ipa
           retention-days: 7

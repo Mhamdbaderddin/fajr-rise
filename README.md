@@ -54,7 +54,7 @@ Windows cannot compile an iPhone app, and Apple's free signing lasts **7 days**.
 
 **With Windows, no Mac**
 
-1. In GitHub, open **Actions → iOS build**, choose a finished run and download **FajrRise-unsigned**. Unzip it to get the `.ipa` file.
+1. In GitHub, open **Actions → iOS build**, choose a finished run and download any one file whose name starts with **FajrRise-unsigned**. Unzip it to get the `.ipa` file.
 2. Install [AltServer](https://altstore.io) on Windows. Its site also explains which Apple programs it needs.
 3. Connect the iPhone by cable and use AltServer to install AltStore. It asks for an Apple Account. A separate free account used only for this limits the risk.
 4. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** and trust your account under **General → VPN & Device Management**.
