@@ -22,7 +22,12 @@ dbg() { # action [extras...]
 check() { # name, command that must succeed
   local name=$1; shift
   if "$@"; then summary+="PASS $name%0A"; echo "PASS $name"
-  else summary+="FAIL $name%0A"; echo "FAIL $name"; failed=1; dbg state; fi
+  else
+    summary+="FAIL $name%0A"; echo "FAIL $name"; failed=1; dbg state
+    # Explains a missing alarm screen without needing the full log.
+    summary+="     $(adb shell dumpsys window | tr -d '\r' | grep -m1 mCurrentFocus)%0A"
+    summary+="     $(adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -i ResumedActivity)%0A"
+  fi
 }
 has() { [[ $(dbg state) == *"$1"* ]]; }
 wait_for() { # seconds, text in the state
@@ -74,9 +79,11 @@ adb shell am kill $APP; sleep 1
 check "app process is gone" stopped
 sleep 30
 check "rings when locked and closed" wait_for 40 "'ringing':'0001'"
+rang=$SECONDS
 summary+="     fired $(late) ms after the planned time%0A"
 check "ringing service in foreground" dump_has "isForeground=true" activity services $APP
 check "alarm screen over the lock screen" dump_has "ResumedActivity.*AlarmActivity" activity activities
+summary+="     screen seen $((SECONDS - rang)) s after ringing was noticed%0A"
 check "screen turned on" dump_has "mWakefulness=Awake" power
 check "sound playing as an alarm" dump_has "state:started.*USAGE_ALARM" audio
 shot ringing

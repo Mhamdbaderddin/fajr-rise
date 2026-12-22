@@ -54,6 +54,9 @@ object RingNotification {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
+            // Android 12+ may otherwise hold it back, and the alarm screen with
+            // it, for up to 10 seconds.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
             // Without full-screen access Android shows a heads-up banner instead.
             .setFullScreenIntent(open, true)

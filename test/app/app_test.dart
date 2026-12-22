@@ -10,10 +10,10 @@ import 'package:fajr_rise/domain/qr_challenge.dart';
 import 'package:fajr_rise/domain/wake_stats.dart';
 import 'package:fajr_rise/main.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stands in for the native side and holds alarms like the OS would.
@@ -319,7 +319,7 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(tester.takeException(), isNull, reason: page);
-          await tester.pageBack();
+          await tester.tap(find.byType(BackButton));
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
         }
