@@ -1,0 +1,32 @@
+# Builds a browser preview of the screens for development. It cannot ring an
+# alarm and is not a released version of the app.
+name: Screen preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [try-preview]
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -o pipefail
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
+          flutter create --platforms web --project-name fajr_rise . > /dev/null
+          flutter build web -t tool/preview/main.dart --no-web-resources-cdn 2>&1 | tee b.log || {
+            grep -iE 'error' b.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+      - name: Store the result in its own branch
+        run: |
+          cd build/web
+          find . -name '*.symbols' -delete
+          git init -q -b preview-files
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A && git commit -qm "Preview of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview-files

@@ -15,28 +15,24 @@ Checked 22 December 2026. "Free" means no payment, trial or subscription.
 | Paid Apple membership and TestFlight | Free Apple Account, 7-day signing | Costs money |
 | `mobile_scanner` | Our own scanner: Apple AVFoundation on iOS, CameraX + ZXing on Android | On Android it uses Google ML Kit, whose SDK [collects device data and usage analytics](https://developers.google.com/ml-kit/android-data-disclosure) |
 | `geolocator` | Our own one-time location request using the system API | On Android it uses Google Play services by default. We only need an approximate location |
-| `qr_flutter` | `qr` | `qr_flutter` was last released in 2023 |
+| `qr_flutter` | `qr` with our own drawing | `qr_flutter` was last released in 2023 |
 
 ## App packages
 
 | Package | Purpose | Licence | Cost |
 |---|---|---|---|
-| Flutter, Dart | Framework | BSD-3 | Free, open source |
-| flutter_riverpod | State | MIT | Free, open source |
-| go_router | Navigation | BSD-3 | Free, open source |
-| drift, sqlite3 | Local database | MIT (SQLite: public domain) | Free, open source |
+| Flutter, Dart, material_ui | Framework and widgets | BSD-3 | Free, open source |
 | http | Prayer-time download | BSD-3 | Free, open source |
-| timezone | Time zones | BSD-2 | Free, open source |
-| intl | Dates, Arabic and English | BSD-3 | Free, open source |
 | qr | QR generation on the device | BSD-3 | Free, open source |
 | share_plus | Save or share the QR code and statistics | BSD-3 | Free, open source |
-| file_picker | Import the user's own sounds | MIT | Free, open source |
-| path_provider | App folder locations | BSD-3 | Free, open source |
-| flutter_local_notifications | Bedtime reminders, iOS before 26 fallback | BSD-3 | Free, open source |
-| ZXing core, AndroidX CameraX | Android QR scanning on the device | Apache-2.0 | Free, open source |
-| drift_dev, build_runner | Development only | MIT, BSD-3 | Free, open source |
+| shared_preferences | Settings and history on the phone | BSD-3 | Free, open source |
+| ZXing core | Android QR reading on the device | Apache-2.0 | Free, open source |
+| AndroidX CameraX, core, activity | Android camera and system helpers | Apache-2.0 | Free, open source |
+| flutter_lints | Development only | BSD-3 | Free, open source |
 
-Package licences are as listed by pub.dev. Those of ZXing and CameraX, and all indirect dependencies, are to be re-checked when they are added.
+The first plan also listed Riverpod, go_router, Drift, timezone, file_picker, path_provider and
+flutter_local_notifications. They were dropped: Flutter itself and a little native code do the same work here.
+Alarms, bedtime reminders, location and scanning are our own Swift and Kotlin.
 
 ## Platform features and services
 

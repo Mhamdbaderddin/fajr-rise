@@ -340,6 +340,8 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     if (challengeDay == testDay) return;
     challengeDay = null;
     for (final e in data.expected.entries) {
+      // During a snooze the phone stays quiet until the snooze alarm rings.
+      if (data.snooze?.day == e.key) continue;
       if (e.value <= now().millisecondsSinceEpoch) challengeDay = e.key;
     }
   }

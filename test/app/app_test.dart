@@ -201,7 +201,18 @@ void main() {
     now = DateTime.utc(2026, 12, 23, 3, 11);
     expect(await c.snooze(day), isTrue);
     expect(phone.alarms, contains(alarmId(day, AlarmKind.snooze)));
+    expect(c.challengeDay, isNull);
     expect(phone.alarms, contains(alarmId(day, AlarmKind.rescue)));
+  });
+
+  test('the challenge returns when the snooze is over', () async {
+    final c = controller();
+    await c.refresh();
+    now = DateTime.utc(2026, 12, 23, 3, 11);
+    await c.snooze(day);
+    now = now.add(const Duration(minutes: 5));
+    await c.refresh();
+    expect(c.challengeDay, day);
   });
 
   test('finishing a test never touches real alarms or statistics', () async {
