@@ -180,7 +180,8 @@ class _CountdownState extends State<_Countdown> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: CustomPaint(
-        painter: StarPattern(gold.withValues(alpha: 0.12)),
+        // In front of the gradient, otherwise the card would hide it.
+        foregroundPainter: StarPattern(gold.withValues(alpha: 0.12)),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),

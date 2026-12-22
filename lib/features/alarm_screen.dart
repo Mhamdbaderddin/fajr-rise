@@ -35,8 +35,6 @@ class AlarmScreen extends StatelessWidget {
       ),
     );
 
-    // Material lists the short day names from Sunday; Dart counts from Monday.
-    final names = MaterialLocalizations.of(context).narrowWeekdays;
     return CardPage(
       title: s.t('alarm'),
       children: [
@@ -113,7 +111,8 @@ class AlarmScreen extends StatelessWidget {
                   children: [
                     for (final day in [6, 7, 1, 2, 3, 4, 5])
                       FilterChip(
-                        label: Text(names[day % 7]),
+                        showCheckmark: false,
+                        label: Text(s.t('day$day')),
                         selected: a.weekdays.contains(day),
                         onSelected: (on) => set(
                           weekdays: on
