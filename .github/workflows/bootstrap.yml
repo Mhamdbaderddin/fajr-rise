@@ -1,4 +1,4 @@
-# One-time setup, run by hand:
+# One-time setup:
 #  - generates the standard Flutter project files
 #  - checks the AlarmKit code against Apple's real SDK
 # Uses only standard runners, which are free for public repositories.
@@ -6,6 +6,9 @@ name: Bootstrap
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap.yml', 'ios/Runner/Alarm/**']
 
 permissions:
   contents: read
@@ -14,6 +17,9 @@ jobs:
   project-files:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Only this job may write, to publish the generated files on their own branch.
+    permissions:
+      contents: write
     steps:
       - name: Generate project
         run: |
@@ -21,15 +27,18 @@ jobs:
           export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
           flutter --disable-analytics
           flutter create --org com.fajrrise --project-name fajr_rise --platforms android,ios --empty "$RUNNER_TEMP/app"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: project-files
-          path: |
-            ${{ runner.temp }}/app
-            !${{ runner.temp }}/app/build
-            !${{ runner.temp }}/app/.dart_tool
-          include-hidden-files: true
-          retention-days: 3
+      - name: Publish to the project-files branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/app"
+          rm -rf build .dart_tool .git
+          git init -q -b project-files
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Generated Flutter project files"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" project-files
 
   alarmkit-check:
     runs-on: macos-26
@@ -41,9 +50,14 @@ jobs:
           xcodebuild -version
           # AlarmChannel.swift needs the Flutter framework, so the full app
           # build checks it later.
+          set -o pipefail
           xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 \
             -target arm64-apple-ios16.0 \
             ios/Runner/Alarm/AlarmStore.swift \
             ios/Runner/Alarm/AlarmIntents.swift \
             ios/Runner/Alarm/AlarmKitScheduler.swift \
-            ios/Runner/Alarm/SigningInfo.swift
+            ios/Runner/Alarm/SigningInfo.swift 2>&1 | tee swift.log || {
+              # Annotations can be read without signing in; full logs cannot.
+              grep -E 'error:' swift.log | sort -u | head -9 | sed 's/^/::error::/'
+              exit 1
+            }
