@@ -23,18 +23,38 @@ class PrayerDay {
   final DateTime sunrise;
 }
 
-class PrayerMonth {
-  const PrayerMonth({
-    required this.latitude,
-    required this.longitude,
-    required this.timeZone,
-    required this.days,
-  });
+/// Where to get prayer times for: a rounded position or a city.
+///
+/// A city is always looked up by name. AlAdhan answers city searches with the
+/// right times but with placeholder coordinates (8.89, 7.78, in Nigeria), so
+/// coordinates in its answers must never be used.
+class Place {
+  const Place.at(double this.latitude, double this.longitude, this.name)
+    : city = null,
+      country = null;
+  const Place.city(String this.city, String this.country)
+    : latitude = null,
+      longitude = null,
+      name = '$city, $country';
 
-  /// The place the server used. After a city search this must be shown to the
-  /// user, because a search can match the wrong city.
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
+  final String? city;
+  final String? country;
+  final String name;
+
+  /// Coordinates are rounded to two decimals (about 1 km) before they leave the
+  /// device. That is precise enough for prayer times and hides the exact home.
+  Map<String, String> get query => city != null
+      ? {'city': city!, 'country': country!}
+      : {
+          'latitude': latitude!.toStringAsFixed(2),
+          'longitude': longitude!.toStringAsFixed(2),
+        };
+}
+
+class PrayerMonth {
+  const PrayerMonth({required this.timeZone, required this.days});
   final String timeZone;
   final List<PrayerDay> days;
 }
@@ -56,30 +76,16 @@ class PrayerApi {
   final http.Client _client;
   final Duration timeout;
 
-  /// Coordinates are rounded to two decimals (about 1 km) before they leave the
-  /// device. That is precise enough for prayer times and hides the exact home.
-  Future<PrayerMonth> monthAt({
-    required double latitude,
-    required double longitude,
+  Future<PrayerMonth> month(
+    Place place, {
     required int year,
     required int month,
     int methodId = jafariMethodId,
-  }) => _get('/v1/calendar/$year/$month', methodId, {
-    'latitude': latitude.toStringAsFixed(2),
-    'longitude': longitude.toStringAsFixed(2),
-  });
-
-  /// Used once to find a city. Later requests use the returned coordinates.
-  Future<PrayerMonth> monthInCity({
-    required String city,
-    required String country,
-    required int year,
-    required int month,
-    int methodId = jafariMethodId,
-  }) => _get('/v1/calendarByCity/$year/$month', methodId, {
-    'city': city,
-    'country': country,
-  });
+  }) => _get(
+    '/v1/${place.city == null ? 'calendar' : 'calendarByCity'}/$year/$month',
+    methodId,
+    place.query,
+  );
 
   Future<PrayerMonth> _get(
     String path,
@@ -118,8 +124,6 @@ PrayerMonth parsePrayerMonth(String body) {
     if (data.isEmpty) throw const FormatException('No days');
     final meta = (data.first as Map)['meta'] as Map;
     return PrayerMonth(
-      latitude: (meta['latitude'] as num).toDouble(),
-      longitude: (meta['longitude'] as num).toDouble(),
       timeZone: meta['timezone'] as String,
       days: [for (final entry in data) _parseDay(entry as Map)],
     );

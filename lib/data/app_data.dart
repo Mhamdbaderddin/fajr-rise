@@ -8,13 +8,6 @@ import '../domain/qr_challenge.dart';
 import '../domain/wake_stats.dart';
 import 'prayer_api.dart';
 
-class Place {
-  const Place(this.latitude, this.longitude, this.name);
-  final double latitude;
-  final double longitude;
-  final String name;
-}
-
 /// Everything the app remembers. It stays on this phone.
 class AppData {
   String language = 'ar';
@@ -60,7 +53,8 @@ class AppData {
     'language': language,
     'theme': theme,
     'onboarded': onboarded,
-    if (place case final p?) 'place': [p.latitude, p.longitude, p.name],
+    if (place case final p?)
+      'place': [p.latitude, p.longitude, p.name, p.city, p.country],
     'methodId': methodId,
     'fajrOffset': fajrOffset,
     'manualFajr': manualFajr,
@@ -121,7 +115,9 @@ class AppData {
       ..onboarded = json['onboarded'] as bool
       ..place = place == null
           ? null
-          : Place(
+          : place[3] != null
+          ? Place.city(place[3] as String, place[4] as String)
+          : Place.at(
               (place[0] as num).toDouble(),
               (place[1] as num).toDouble(),
               place[2] as String,

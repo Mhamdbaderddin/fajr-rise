@@ -105,8 +105,7 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   String _keyFor(Place place) =>
-      '${place.latitude.toStringAsFixed(2)},'
-      '${place.longitude.toStringAsFixed(2)},${data.methodId}';
+      '${place.query.values.join(',')},${data.methodId}';
 
   /// Saves three months, so the alarm works offline for a long time.
   Future<void> _ensurePrayerTimes() async {
@@ -126,9 +125,8 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
       final last = CalendarDay(first.year, first.month + 1, 0);
       if (fajr.containsKey(last)) continue;
       try {
-        final month = await api.monthAt(
-          latitude: place.latitude,
-          longitude: place.longitude,
+        final month = await api.month(
+          place,
           year: first.year,
           month: first.month,
           methodId: data.methodId,

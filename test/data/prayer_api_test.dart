@@ -68,9 +68,8 @@ void main() {
         return http.Response(_beirut, 200);
       }),
     );
-    await api.monthAt(
-      latitude: 33.893791,
-      longitude: 35.501777,
+    await api.month(
+      const Place.at(33.893791, 35.501777, 'Home'),
       year: 2027,
       month: 3,
     );
@@ -84,8 +83,9 @@ void main() {
   });
 
   test('reports server and network problems separately', () async {
-    Future<PrayerMonth> call(MockClient client) => PrayerApi(client)
-        .monthInCity(city: 'Beirut', country: 'Lebanon', year: 2027, month: 3);
+    Future<PrayerMonth> call(MockClient client) =>
+        PrayerApi(client)
+            .month(const Place.city('Beirut', 'Lebanon'), year: 2027, month: 3);
     await expectLater(
       call(MockClient((_) async => http.Response('', 503))),
       _throwsProblem(PrayerApiProblem.busy),

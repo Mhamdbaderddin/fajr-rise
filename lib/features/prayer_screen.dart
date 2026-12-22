@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/controller.dart';
 import '../app/widgets.dart';
-import '../data/app_data.dart';
 import '../data/prayer_api.dart';
+import '../domain/calendar_day.dart';
 import '../platform/alarm_engine.dart';
 
 /// AlAdhan's methods. The Shia methods come first.
@@ -81,7 +81,7 @@ class _PrayerSettingsState extends State<PrayerSettings> {
         double round(double v) => double.parse(v.toStringAsFixed(2));
         await c.change(
           (d) => d
-            ..place = Place(
+            ..place = Place.at(
               round(at.latitude),
               round(at.longitude),
               s.t('myLocation'),
@@ -131,26 +131,31 @@ class _PrayerSettingsState extends State<PrayerSettings> {
     await _work(() async {
       try {
         final now = c.now();
-        final month = await c.api.monthInCity(
-          city: name,
-          country: land,
+        final place = Place.city(name, land);
+        final month = await c.api.month(
+          place,
           year: now.year,
           month: now.month,
           methodId: c.data.methodId,
         );
         if (!mounted) return;
-        // A search can match the wrong town, so the user confirms the result.
+        final today = month.days.firstWhere(
+          (d) => d.day == CalendarDay.of(now),
+        );
+        // A search can match the wrong town. The user can compare today's times
+        // with a timetable they trust.
         final right = await ask(
           context,
           s,
-          '${s.t('isThisRight')}\n\n$name, $land\n${month.timeZone}\n'
-          '${month.latitude.toStringAsFixed(2)}, '
-          '${month.longitude.toStringAsFixed(2)}',
+          '${s.t('isThisRight')}\n\n${place.name}\n${month.timeZone}\n'
+          '${s.t('todayFajr')}: ${s.t('fajr')} '
+          '${clockText(context, today.fajr)}, '
+          '${s.t('sunrise')} ${clockText(context, today.sunrise)}',
         );
         if (!right) return;
         await c.change(
           (d) => d
-            ..place = Place(month.latitude, month.longitude, '$name, $land')
+            ..place = place
             ..manualFajr = null,
         );
       } on PrayerApiException {

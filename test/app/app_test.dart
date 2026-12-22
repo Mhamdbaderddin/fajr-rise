@@ -72,8 +72,8 @@ http.Response fakeMonth(http.Request request) {
               'gregorian': {'date': '${two(d)}-${two(month)}-$year'},
             },
             'meta': {
-              'latitude': 33.89,
-              'longitude': 35.5,
+              'latitude': 8.8888888,
+              'longitude': 7.7777777,
               'timezone': 'Asia/Beirut',
             },
           },
@@ -97,7 +97,7 @@ void main() {
     now = DateTime.utc(2026, 12, 22, 20);
     data = AppData()
       ..onboarded = true
-      ..place = const Place(33.89, 35.5, 'Beirut')
+      ..place = const Place.at(33.89, 35.5, 'Beirut')
       ..qr = QrIdentity.generate(placeLabel: 'Bathroom');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -156,6 +156,29 @@ void main() {
     expect(c.nextFajr, isNull);
     expect(c.prayerProblem, PrayerApiProblem.offline);
     expect(phone.alarms, isEmpty);
+  });
+
+  test('a city is looked up by name, never by returned coordinates', () async {
+    final urls = <Uri>[];
+    data.place = const Place.city('Beirut', 'Lebanon');
+    final c = AppController(
+      data: data,
+      save: (_) async {},
+      clock: () => now,
+      api: PrayerApi(
+        MockClient((request) async {
+          urls.add(request.url);
+          return fakeMonth(request);
+        }),
+      ),
+    );
+    await c.refresh();
+    expect(urls, hasLength(3));
+    for (final url in urls) {
+      expect(url.path, startsWith('/v1/calendarByCity/'));
+      expect(url.queryParameters['city'], 'Beirut');
+      expect(url.queryParameters.keys, isNot(contains('latitude')));
+    }
   });
 
   test('a new QR code replaces every scheduled alarm', () async {

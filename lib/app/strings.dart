@@ -204,6 +204,8 @@ class Strings {
       'Your location could not be read. Choose a city instead.',
       'تعذرت قراءة موقعك. اختر مدينة بدلًا من ذلك.',
     ],
+    'fajr': ['Fajr', 'الفجر'],
+    'sunrise': ['sunrise', 'الشروق'],
     'chooseCity': ['Choose a city', 'اختر مدينة'],
     'city': ['City (in English)', 'المدينة (بالإنجليزية)'],
     'country': ['Country (in English)', 'الدولة (بالإنجليزية)'],
