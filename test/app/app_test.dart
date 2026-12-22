@@ -118,6 +118,15 @@ void main() {
     ),
   );
 
+  /// Created outside the simulated clock of widget tests. Otherwise the first
+  /// refresh would wait forever for that clock to move.
+  Future<AppController> ready(WidgetTester tester) async =>
+      (await tester.runAsync(() async {
+        final c = controller();
+        await c.refresh();
+        return c;
+      }))!;
+
   test('schedules alarms and stays quiet on a second run', () async {
     final c = controller();
     await c.refresh();
@@ -263,8 +272,7 @@ void main() {
         data
           ..language = language
           ..theme = theme;
-        final c = controller();
-        await tester.runAsync(c.refresh);
+        final c = await ready(tester);
         await tester.pumpWidget(FajrRiseApp(controller: c));
         await tester.pump();
         final s = Strings(language);
@@ -302,8 +310,7 @@ void main() {
   ) async {
     phone.permission = 'denied';
     data.language = 'en';
-    final c = controller();
-    await tester.runAsync(c.refresh);
+    final c = await ready(tester);
     await tester.pumpWidget(FajrRiseApp(controller: c));
     await tester.pump();
     expect(find.text('Alarm is set'), findsNothing);

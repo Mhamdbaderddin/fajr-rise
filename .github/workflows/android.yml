@@ -31,8 +31,8 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          flutter test 2>&1 | tee t.log || {
-            grep -E '\[E\]|Error:|Expected:|Actual:|Exception' t.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          timeout 300 flutter test 2>&1 | tee t.log || {
+            grep -E '\[E\]|Error:|Expected:|Actual:|Exception|TimeoutException' t.log | sort -u | head -9 | sed 's/^/::error::/'; echo "::error::Last line: $(tail -c 300 t.log | tr '\r\n' '  ')"; exit 1; }
       - name: Build APK
         if: always()
         run: |
@@ -46,6 +46,9 @@ jobs:
           retention-days: 7
   emulator:
     runs-on: ubuntu-latest
+    env:
+      # avdmanager and the emulator otherwise look in different folders.
+      ANDROID_AVD_HOME: /home/runner/avd
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -66,6 +69,7 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           # Uses only licences the runner image already has; accepts none.
           "$tools/sdkmanager" "$image" emulator platform-tools < /dev/null > sdk.log 2>&1 || { tr "\r" "\n" < sdk.log | grep -v "%" | tail -8 | sed "s/^/::error::/"; exit 1; }
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n test -k "$image" -d pixel_5 || { echo "::error::avdmanager failed"; exit 1; }
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"

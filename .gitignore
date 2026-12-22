@@ -63,3 +63,4 @@ key.properties
 *.cer
 .env
 emulator-results/
+.claude/
