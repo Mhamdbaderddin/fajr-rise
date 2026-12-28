@@ -54,12 +54,13 @@ Windows cannot compile an iPhone app, and Apple's free signing lasts **7 days**.
 
 **With Windows, no Mac**
 
-1. In GitHub, open **Actions → iOS build**, choose a finished run and download any one file whose name starts with **FajrRise-unsigned**. Unzip it to get the `.ipa` file.
-2. Install [AltServer](https://altstore.io) on Windows. Its site also explains which Apple programs it needs.
-3. Connect the iPhone by cable and use AltServer to install AltStore. It asks for an Apple Account. A separate free account used only for this limits the risk.
-4. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** and trust your account under **General → VPN & Device Management**.
-5. Copy the `.ipa` to the iPhone, then in AltStore choose **My Apps → +**.
-6. Renew it in AltStore at least once a week, with the PC running AltServer on the same Wi-Fi.
+1. Install the latest iTunes from the Microsoft Store, then [AltServer](https://altstore.io) for Windows. Start AltServer with **Run as administrator**.
+2. Connect the iPhone by cable and trust the computer. In iTunes, sign in and turn on **Wi-Fi sync** for the iPhone.
+3. Click the AltServer icon in the taskbar and choose **Install AltStore**. It asks for an Apple Account. A separate free account used only for this limits the risk.
+4. On the iPhone, trust your account under **Settings → General → VPN & Device Management**, and turn on **Settings → Privacy & Security → Developer Mode**.
+5. On the iPhone, sign in to GitHub in Safari, open **Actions → iOS build**, choose a finished run and download any one file whose name starts with **FajrRise-unsigned**. Tap it in the Files app to get the `.ipa` file.
+6. In AltStore, choose **My Apps → +** and select the `.ipa` file.
+7. Renew it in AltStore at least once a week, with the PC running AltServer on the same Wi-Fi.
 
 **With a borrowed Mac**
 
