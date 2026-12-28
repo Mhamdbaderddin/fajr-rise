@@ -391,7 +391,7 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     'hint': s.f('objectHint', data.object?.label ?? ''),
     'noCamera': s.t('noCamera'),
     'missing': s.t('objectMissing'),
-    'light': s.t('light'),
+    'light': s.t('cameraLight'),
     'take': s.t('takePhoto'),
     'objectStep': s.t('objectStep'),
     'bedStep': s.t('bedStep'),

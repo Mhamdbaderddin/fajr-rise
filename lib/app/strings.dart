@@ -250,7 +250,7 @@ class Strings {
     'takePhotos': ['Take the photos', 'التقط الصور'],
     'retakePhotos': ['Take new photos', 'التقط صورًا جديدة'],
     'takePhoto': ['Take photo', 'التقط صورة'],
-    'light': ['Light', 'الضوء'],
+    'cameraLight': ['Light', 'الضوء'],
     'testObject': ['Test it now', 'اختبره الآن'],
     'objectTested': [
       'Tested. Your alarm uses this.',
