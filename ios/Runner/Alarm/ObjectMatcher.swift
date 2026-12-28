@@ -23,8 +23,8 @@ struct ObjectMatcher {
   private static let margin: Float = 0.8
 
   init(object objectImages: [CGImage], elsewhere otherImages: [CGImage]) throws {
-    object = try objectImages.map(Self.print(of:))
-    elsewhere = try otherImages.map(Self.print(of:))
+    let object = try objectImages.map(Self.print(of:))
+    let elsewhere = try otherImages.map(Self.print(of:))
     guard object.count > 1, !elsewhere.isEmpty else { throw ObjectMatchError.unreadable }
 
     // How much the object's own photos differ from each other.
@@ -40,6 +40,8 @@ struct ObjectMatcher {
     // Live pictures vary more than careful photos, so allow half the gap, but
     // never so much that the bed could match.
     limit = min(max(spread * 1.2, gap * 0.5), gap * Self.margin)
+    self.object = object
+    self.elsewhere = elsewhere
   }
 
   func matches(_ image: CGImage) throws -> Bool {
