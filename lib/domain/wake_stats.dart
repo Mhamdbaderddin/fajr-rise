@@ -5,7 +5,10 @@ enum ChallengeOutcome {
   pending,
   qrCompleted,
 
-  /// The user had switched the QR challenge off and confirmed being awake.
+  /// The live camera recognised the user's own object.
+  objectCompleted,
+
+  /// The user had switched the challenge off and confirmed being awake.
   confirmedWithoutQr,
   overridden,
   missed,
@@ -77,7 +80,7 @@ class WakeStats {
     for (final record in finished) {
       if (record.prayerConfirmedAt != null) prayers++;
       switch (record.outcome) {
-        case ChallengeOutcome.qrCompleted:
+        case ChallengeOutcome.qrCompleted || ChallengeOutcome.objectCompleted:
           successes++;
           streak++;
           if (streak > longest) longest = streak;
@@ -117,7 +120,7 @@ class WakeStats {
 
   final int successes;
 
-  /// The part of [successes] on days when the QR challenge was off.
+  /// The part of [successes] on days when the challenge was off.
   final int withoutQr;
   final int missed;
   final int overridden;
@@ -129,9 +132,9 @@ class WakeStats {
   int get total => successes + missed + overridden;
 
   /// Null when there is nothing to measure yet, which is not the same as 0%.
-  double? get qrCompletionRate {
-    final qrDays = total - withoutQr;
-    return qrDays == 0 ? null : (successes - withoutQr) / qrDays;
+  double? get challengeRate {
+    final challengeDays = total - withoutQr;
+    return challengeDays == 0 ? null : (successes - withoutQr) / challengeDays;
   }
 
   double? get prayerCompletionRate =>

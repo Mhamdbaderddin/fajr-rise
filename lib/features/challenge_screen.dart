@@ -6,9 +6,11 @@ import '../app/controller.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import '../domain/calendar_day.dart';
+import '../domain/challenge_method.dart';
 import '../domain/qr_challenge.dart';
 import '../domain/wake_stats.dart';
 import '../platform/alarm_engine.dart';
+import '../platform/native_alarm.dart';
 import 'routine_screen.dart';
 
 /// The wake-up challenge. It ends with a scan or the emergency option only.
@@ -70,6 +72,21 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     }
   }
 
+  Future<void> _findObject() async {
+    try {
+      switch (await c.findObject()) {
+        case ObjectAnswer.match:
+          if (mounted) await _finish(ChallengeOutcome.objectCompleted);
+        case ObjectAnswer.useBackup:
+          if (mounted) await _scan();
+        case ObjectAnswer.closed:
+          break;
+      }
+    } on AlarmEngineException catch (e) {
+      if (mounted) setState(() => _message = c.s.f('error', e.code));
+    }
+  }
+
   Future<void> _finish(ChallengeOutcome outcome) async {
     await _sound(false);
     await c.finishChallenge(widget.day, outcome);
@@ -102,7 +119,29 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = c.s;
-    final qr = c.data.qrEnabled ? c.data.qr : null;
+    final (title, place, icon, action, press) = switch (c.data.method) {
+      ChallengeMethod.none => (
+        'alarmTitle',
+        null,
+        Icons.check,
+        'iAmAwake',
+        () => _finish(ChallengeOutcome.confirmedWithoutQr),
+      ),
+      ChallengeMethod.qr => (
+        'challengeTitle',
+        c.data.qr!.placeLabel,
+        Icons.qr_code_scanner,
+        'scan',
+        _scan,
+      ),
+      ChallengeMethod.object => (
+        'objectTitle',
+        c.data.object!.label,
+        Icons.photo_camera,
+        'openCamera',
+        _findObject,
+      ),
+    };
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -117,14 +156,18 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 const Icon(Icons.wb_twilight, color: gold, size: 72),
                 const SizedBox(height: 24),
                 Text(
-                  s.t(qr == null ? 'alarmTitle' : 'challengeTitle'),
+                  s.t(title),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 28),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   _message ??
-                      (qr == null ? '' : s.f('challengeAt', qr.placeLabel)),
+                      switch (c.data.method) {
+                        ChallengeMethod.none => '',
+                        ChallengeMethod.qr => s.f('challengeAt', place!),
+                        ChallengeMethod.object => place!,
+                      },
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: gold, fontSize: 18),
                 ),
@@ -135,14 +178,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                     foregroundColor: navy,
                     minimumSize: const Size.fromHeight(64),
                   ),
-                  icon: Icon(qr == null ? Icons.check : Icons.qr_code_scanner),
+                  icon: Icon(icon),
                   label: Text(
-                    s.t(qr == null ? 'iAmAwake' : 'scan'),
+                    s.t(action),
                     style: const TextStyle(fontSize: 20),
                   ),
-                  onPressed: qr == null
-                      ? () => _finish(ChallengeOutcome.confirmedWithoutQr)
-                      : _scan,
+                  onPressed: press,
                 ),
                 const SizedBox(height: 16),
                 if (widget.day != testDay && c.data.snooze == null)

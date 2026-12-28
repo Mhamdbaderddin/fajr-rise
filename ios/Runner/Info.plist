@@ -32,7 +32,7 @@
 	<key>NSAlarmKitUsageDescription</key>
 	<string>FajrRise sets alarms to wake you for Fajr prayer. يضبط التطبيق منبهات لإيقاظك لصلاة الفجر.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera scans your own QR code to finish the wake-up challenge. Nothing is saved or sent. تُستخدم الكاميرا لمسح رمزك فقط.</string>
+	<string>The camera checks your QR code or your chosen object to finish the wake-up challenge. Pictures never leave this phone. تُستخدم الكاميرا للتحقق من رمزك أو الشيء الذي اخترته، ولا تغادر الصور هاتفك.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your approximate location is used once to find prayer times. You can choose a city instead. يُستخدم موقعك التقريبي مرة واحدة لمعرفة مواقيت الصلاة.</string>
 	<key>LSRequiresIPhoneOS</key>

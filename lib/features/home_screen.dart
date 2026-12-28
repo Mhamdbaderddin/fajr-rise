@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/controller.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
+import '../domain/challenge_method.dart';
 import 'alarm_screen.dart';
 import 'challenge_screen.dart';
 import 'diagnostics_screen.dart';
@@ -120,11 +121,19 @@ class HomeScreen extends StatelessWidget {
                 leading: const Icon(Icons.qr_code),
                 title: Text(s.t('qrChallenge')),
                 subtitle: Text(
-                  !c.data.qrEnabled
+                  !c.data.challengeEnabled
                       ? s.t('off')
-                      : c.data.qr == null
-                      ? s.t('qrMissing')
-                      : s.f('qrReady', c.data.qr!.placeLabel),
+                      : switch (c.data.method) {
+                          ChallengeMethod.none => s.t('qrMissing'),
+                          ChallengeMethod.qr => s.f(
+                            'qrReady',
+                            c.data.qr!.placeLabel,
+                          ),
+                          ChallengeMethod.object => s.f(
+                            'qrReady',
+                            c.data.object!.label,
+                          ),
+                        },
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => open(context, const QrScreen()),

@@ -52,3 +52,10 @@ jobs:
           name: FajrRise-unsigned-${{ matrix.mac }}
           path: build/ipa/FajrRise-unsigned.ipa
           retention-days: 7
+      # Apple's real picture comparison, on pictures that come with macOS.
+      - name: Test the object matching
+        run: |
+          mkdir pictures
+          find /System/Library/Desktop\ Pictures /Library/User\ Pictures -type f \( -iname '*.heic' -o -iname '*.jpg' -o -iname '*.tif' -o -iname '*.png' \) -size +20k 2>/dev/null | head -24 | while read -r f; do cp "$f" "pictures/$(echo "$f" | md5 | cut -c1-8)-$(basename "$f")"; done
+          swiftc -O ios/Runner/Alarm/ObjectMatcher.swift tool/object_test/main.swift -o object_test 2> swift.log || { grep error: swift.log | head -5 | sed 's/^/::error::/'; exit 1; }
+          ./object_test pictures

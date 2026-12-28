@@ -113,6 +113,13 @@ class PretendPhone extends NativeAlarm {
     required String noCamera,
   }) async => _controller.data.qr?.payload;
   @override
+  Future<bool> setUpObject(Map<String, String> texts) async => true;
+  @override
+  Future<ObjectAnswer> matchObject(Map<String, String> texts) async =>
+      ObjectAnswer.match;
+  @override
+  Future<void> removeObject() async {}
+  @override
   Future<({double latitude, double longitude})> locate() async =>
       throw const AlarmEngineException('LOCATION_UNAVAILABLE');
   @override

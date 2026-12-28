@@ -11,12 +11,18 @@ class AlarmPayload {
     required this.rtl,
     required this.snoozeMinutes,
     this.qrPayload,
+    this.actionLabel = 'awake',
   });
   final Map<String, String> labels;
   final bool rtl;
   final int snoozeMinutes;
   final String? qrPayload;
+
+  /// Which of [labels] names the button that opens the challenge on iPhone.
+  final String actionLabel;
 }
+
+enum ObjectAnswer { match, useBackup, closed }
 
 class Reminder {
   const Reminder(this.at, this.title, this.body);
@@ -84,7 +90,7 @@ class NativeAlarm implements AlarmEngine {
       'fireAt': alarm.fireAt.millisecondsSinceEpoch,
       'fingerprint': alarm.fingerprint,
       'title': payload.labels['title'],
-      'scanLabel': payload.labels[payload.qrPayload == null ? 'awake' : 'scan'],
+      'scanLabel': payload.labels[payload.actionLabel],
       'stopLabel': payload.labels['stop'],
       'soundFile': alarm.intensity == AlarmIntensity.strong
           ? 'strong.wav'
@@ -122,6 +128,20 @@ class NativeAlarm implements AlarmEngine {
 
   Future<String?> scan({required String hint, required String noCamera}) =>
       _call<String>('scan', {'hint': hint, 'noCamera': noCamera});
+
+  /// Opens the camera to photograph the object. True when photos were saved.
+  Future<bool> setUpObject(Map<String, String> texts) async =>
+      await _call<String>('objectSetup', texts) == 'saved';
+
+  /// Watches the live camera for the object.
+  Future<ObjectAnswer> matchObject(Map<String, String> texts) async =>
+      switch (await _call<String>('objectMatch', texts)) {
+        'match' => ObjectAnswer.match,
+        'backup' => ObjectAnswer.useBackup,
+        _ => ObjectAnswer.closed,
+      };
+
+  Future<void> removeObject() => _call<void>('objectRemove');
 
   Future<({double latitude, double longitude})> locate() async {
     final place = (await _call<Map<Object?, Object?>>('locate'))!;

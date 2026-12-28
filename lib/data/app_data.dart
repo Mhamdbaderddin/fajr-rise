@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/alarm_plan.dart';
 import '../domain/calendar_day.dart';
+import '../domain/challenge_method.dart';
 import '../domain/qr_challenge.dart';
 import '../domain/wake_stats.dart';
 import 'prayer_api.dart';
@@ -23,8 +24,17 @@ class AppData {
 
   AlarmSettings alarm = const AlarmSettings();
   int snoozeMinutes = 5;
-  bool qrEnabled = true;
+  bool challengeEnabled = true;
   QrIdentity? qr;
+  bool preferObject = false;
+  ObjectTarget? object;
+
+  ChallengeMethod get method => challengeMethod(
+    enabled: challengeEnabled,
+    preferObject: preferObject,
+    object: object,
+    hasQr: qr != null,
+  );
 
   int sleepMinutes = 8 * 60;
 
@@ -69,8 +79,10 @@ class AppData {
       'intensity': alarm.intensity.name,
     },
     'snoozeMinutes': snoozeMinutes,
-    'qrEnabled': qrEnabled,
+    'qrEnabled': challengeEnabled,
     if (qr case final q?) 'qr': [q.secret, q.placeLabel],
+    'preferObject': preferObject,
+    if (object case final o?) 'object': [o.label, o.tested],
     'sleepMinutes': sleepMinutes,
     'usualBedtime': usualBedtime,
     'bedtimeStep': bedtimeStep,
@@ -108,6 +120,7 @@ class AppData {
     final alarm = json['alarm'] as Map<String, dynamic>;
     final place = json['place'] as List?;
     final qr = json['qr'] as List?;
+    final object = json['object'] as List?;
     final snooze = json['snooze'] as List?;
     return AppData()
       ..language = json['language'] as String
@@ -136,10 +149,15 @@ class AppData {
         intensity: AlarmIntensity.values.byName(alarm['intensity'] as String),
       )
       ..snoozeMinutes = json['snoozeMinutes'] as int
-      ..qrEnabled = json['qrEnabled'] as bool
+      ..challengeEnabled = json['qrEnabled'] as bool
       ..qr = qr == null
           ? null
           : QrIdentity(secret: qr[0] as String, placeLabel: qr[1] as String)
+      // Absent in data saved by the first version of the app.
+      ..preferObject = json['preferObject'] as bool? ?? false
+      ..object = object == null
+          ? null
+          : ObjectTarget(label: object[0] as String, tested: object[1] as bool)
       ..sleepMinutes = json['sleepMinutes'] as int
       ..usualBedtime = json['usualBedtime'] as int?
       ..bedtimeStep = json['bedtimeStep'] as int

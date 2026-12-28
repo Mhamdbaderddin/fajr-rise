@@ -8,6 +8,7 @@ import '../domain/wake_stats.dart';
 
 bool _awake(WakeRecord? r) =>
     r?.outcome == ChallengeOutcome.qrCompleted ||
+    r?.outcome == ChallengeOutcome.objectCompleted ||
     r?.outcome == ChallengeOutcome.confirmedWithoutQr;
 
 class StatsScreen extends StatefulWidget {
@@ -31,7 +32,7 @@ class _StatsScreenState extends State<StatsScreen> {
       ('wakeUps', '${stats.successes}'),
       ('missed', '${stats.missed}'),
       ('emergency', '${stats.overridden}'),
-      ('qrRate', percent(stats.qrCompletionRate)),
+      ('qrRate', percent(stats.challengeRate)),
       (
         'avgScan',
         stats.averageTimeToScan == null
@@ -176,7 +177,9 @@ class _StatsScreenState extends State<StatsScreen> {
     final colors = Theme.of(context).colorScheme;
     // A symbol as well as a colour, so it is readable without colour vision.
     final (mark, color) = switch (record?.outcome) {
-      ChallengeOutcome.qrCompleted || ChallengeOutcome.confirmedWithoutQr =>
+      ChallengeOutcome.qrCompleted ||
+      ChallengeOutcome.objectCompleted ||
+      ChallengeOutcome.confirmedWithoutQr =>
         record!.prayerConfirmedAt != null ? ('●', emerald) : ('✓', emerald),
       ChallengeOutcome.missed => ('–', colors.outline),
       ChallengeOutcome.overridden => ('!', gold),

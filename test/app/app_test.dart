@@ -6,6 +6,7 @@ import 'package:fajr_rise/data/app_data.dart';
 import 'package:fajr_rise/data/prayer_api.dart';
 import 'package:fajr_rise/domain/alarm_plan.dart';
 import 'package:fajr_rise/domain/calendar_day.dart';
+import 'package:fajr_rise/domain/challenge_method.dart';
 import 'package:fajr_rise/domain/qr_challenge.dart';
 import 'package:fajr_rise/domain/wake_stats.dart';
 import 'package:fajr_rise/main.dart';
@@ -20,10 +21,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakePhone {
   final Map<String, String> alarms = {};
   List<Map<String, Object>> events = [];
+  final Set<String> scanLabels = {};
   String permission = 'authorized';
   String? pending;
+  String? objectAnswer = 'match';
+  Map<String, Object?> lastTexts = {};
 
   Future<Object?> handle(MethodCall call) async {
+    if (call.method == 'objectMatch') {
+      lastTexts = Map.from(call.arguments as Map);
+    }
+    if (call.method == 'schedule') {
+      scanLabels.add((call.arguments as Map)['scanLabel'] as String);
+    }
     switch (call.method) {
       case 'engine':
         return 'alarmKit';
@@ -47,6 +57,10 @@ class FakePhone {
         final id = pending;
         pending = null;
         return id;
+      case 'objectSetup':
+        return 'saved';
+      case 'objectMatch':
+        return objectAnswer;
       case 'diagnostics':
         return {'notifications': true, 'camera': true};
     }
@@ -258,6 +272,72 @@ void main() {
     expect(phone.alarms.length, greaterThanOrEqualTo(real));
   });
 
+  test('an object is trusted only after its test worked', () async {
+    data.language = 'en';
+    final c = controller();
+    await c.refresh();
+    data.preferObject = true;
+    expect(await c.photographObject(), isTrue);
+    expect(data.method, ChallengeMethod.qr);
+
+    phone.objectAnswer = null;
+    expect(await c.testObject(), isFalse);
+    expect(data.method, ChallengeMethod.qr);
+
+    phone.objectAnswer = 'match';
+    phone.scanLabels.clear();
+    expect(await c.testObject(), isTrue);
+    expect(data.method, ChallengeMethod.object);
+    // Alarms already set must now offer the camera, not the scanner.
+    expect(phone.scanLabels, {'Open camera'});
+
+    // New photos need a new test.
+    await c.photographObject();
+    expect(data.method, ChallengeMethod.qr);
+  });
+
+  test('the QR backup is offered only when a code exists', () async {
+    final c = controller();
+    await c.refresh();
+    await c.findObject();
+    expect(phone.lastTexts, contains('backup'));
+    data.qr = null;
+    await c.findObject();
+    expect(phone.lastTexts, isNot(contains('backup')));
+  });
+
+  test('data saved before the object challenge still loads', () {
+    final old = jsonDecode(jsonEncode(data.toJson())) as Map<String, dynamic>
+      ..remove('preferObject')
+      ..remove('object');
+    final loaded = AppData.fromJson(old);
+    expect(loaded.method, ChallengeMethod.qr);
+    expect(loaded.qr!.payload, data.qr!.payload);
+  });
+
+  testWidgets('the camera finishes the challenge as an object match', (
+    tester,
+  ) async {
+    data
+      ..language = 'en'
+      ..preferObject = true
+      ..object = const ObjectTarget(label: 'Sink', tested: true);
+    phone.pending = alarmId(day, AlarmKind.main);
+    final c = await ready(tester);
+    await tester.pumpWidget(FajrRiseApp(controller: c));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Get up and find it'), findsOneWidget);
+    expect(find.text('Sink'), findsWidgets);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Open camera'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    expect(data.records[day]!.outcome, ChallengeOutcome.objectCompleted);
+    expect(data.records[day]!.prayerConfirmedAt, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('all data survives saving and loading', () async {
     SharedPreferences.setMockInitialValues({});
     final c = controller();
@@ -265,6 +345,8 @@ void main() {
     data
       ..language = 'en'
       ..usualBedtime = 1400
+      ..preferObject = true
+      ..object = const ObjectTarget(label: 'Sink', tested: true)
       ..records[day] = WakeRecord(
         day: day,
         outcome: ChallengeOutcome.qrCompleted,
@@ -294,7 +376,9 @@ void main() {
         addTearDown(tester.view.reset);
         data
           ..language = language
-          ..theme = theme;
+          ..theme = theme
+          ..preferObject = true
+          ..object = const ObjectTarget(label: 'Sink', tested: true);
         final c = await ready(tester);
         await tester.pumpWidget(FajrRiseApp(controller: c));
         await tester.pump();

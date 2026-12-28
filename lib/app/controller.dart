@@ -6,6 +6,7 @@ import '../data/app_data.dart';
 import '../data/prayer_api.dart';
 import '../domain/alarm_plan.dart';
 import '../domain/calendar_day.dart';
+import '../domain/challenge_method.dart';
 import '../domain/qr_challenge.dart';
 import '../domain/sleep_plan.dart';
 import '../domain/wake_stats.dart';
@@ -172,7 +173,7 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
 
   String get _tag => _hash(
     '${data.language}/${data.snoozeMinutes}/'
-    '${data.qrEnabled ? data.qr?.payload : ''}',
+    '${data.challengeEnabled ? data.qr?.payload : ''}/${data.method.name}',
   );
 
   /// A stable short hash (FNV-1a). It only detects changes.
@@ -188,7 +189,12 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     labels: s.alarmLabels,
     rtl: s.isArabic,
     snoozeMinutes: data.snoozeMinutes,
-    qrPayload: data.qrEnabled ? data.qr?.payload : null,
+    qrPayload: data.challengeEnabled ? data.qr?.payload : null,
+    actionLabel: switch (data.method) {
+      ChallengeMethod.none => 'awake',
+      ChallengeMethod.qr => 'scan',
+      ChallengeMethod.object => 'camera',
+    },
   );
 
   Set<CalendarDay> get _finishedDays => {
@@ -376,6 +382,57 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     );
     return text == null ? null : data.qr?.check(text);
   }
+
+  /// Android has no camera matching yet, so it is not offered there.
+  bool get objectSupported =>
+      report != null && report!.engine != AlarmEngineKind.androidAlarm;
+
+  Map<String, String> _cameraTexts({required bool withBackup}) => {
+    'hint': s.f('objectHint', data.object?.label ?? ''),
+    'noCamera': s.t('noCamera'),
+    'missing': s.t('objectMissing'),
+    'light': s.t('light'),
+    'take': s.t('takePhoto'),
+    'objectStep': s.t('objectStep'),
+    'bedStep': s.t('bedStep'),
+    'tooSimilar': s.t('objectTooSimilar'),
+    'saveFailed': s.t('objectSaveFailed'),
+    if (withBackup && data.qr != null) 'backup': s.t('useQr'),
+  };
+
+  /// New photos always need a new test before the alarm relies on them.
+  Future<bool> photographObject() async {
+    if (!await native.setUpObject(_cameraTexts(withBackup: false))) {
+      return false;
+    }
+    await change(
+      (d) => d.object = ObjectTarget(
+        label: d.object?.label ?? s.t('objectDefault'),
+      ),
+    );
+    return true;
+  }
+
+  Future<bool> testObject() async {
+    final answer = await native.matchObject(_cameraTexts(withBackup: false));
+    if (answer != ObjectAnswer.match) return false;
+    await change(
+      (d) => d.object = ObjectTarget(label: d.object!.label, tested: true),
+    );
+    return true;
+  }
+
+  Future<void> deleteObject() async {
+    await native.removeObject();
+    await change(
+      (d) => d
+        ..object = null
+        ..preferObject = false,
+    );
+  }
+
+  Future<ObjectAnswer> findObject() =>
+      native.matchObject(_cameraTexts(withBackup: true));
 
   Future<void> finishChallenge(
     CalendarDay day,

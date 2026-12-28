@@ -35,6 +35,7 @@ class Strings {
     'channel': 'alarmChannel',
     'tapToOpen': 'tapToOpen',
     'scan': 'scan',
+    'camera': 'openCamera',
     'awake': 'iAmAwake',
     'stop': 'stop',
     'snooze': 'snooze',
@@ -65,12 +66,13 @@ class Strings {
     // Ringing screen
     'alarmTitle': ['Time to wake up for Fajr', 'حان وقت الاستيقاظ لصلاة الفجر'],
     'alarmSubtitle': [
-      'Get up, scan your code and start your day with prayer.',
-      'انهض وامسح رمزك، وابدأ يومك بالصلاة.',
+      'Get up, finish your challenge and start your day with prayer.',
+      'انهض وأكمل التحدي، وابدأ يومك بالصلاة.',
     ],
     'alarmChannel': ['Fajr alarm', 'منبه الفجر'],
     'tapToOpen': ['Tap to open the alarm', 'اضغط لفتح المنبه'],
     'scan': ['Scan QR', 'امسح الرمز'],
+    'openCamera': ['Open camera', 'افتح الكاميرا'],
     'iAmAwake': ["I'm awake", 'أنا مستيقظ'],
     'stop': ['Stop', 'إيقاف'],
     'snooze': ['Emergency snooze', 'غفوة طارئة'],
@@ -153,7 +155,7 @@ class Strings {
     'bedtime': ['Bedtime', 'وقت النوم'],
     'streak': ['Streak', 'أيام متتالية'],
     'nDays': ['{} days', '{} يوم'],
-    'qrChallenge': ['QR challenge', 'تحدي الرمز'],
+    'qrChallenge': ['Wake-up challenge', 'تحدي الاستيقاظ'],
     'qrReady': ['Ready: {}', 'جاهز: {}'],
     'qrMissing': ['Not set up', 'غير مُعدّ'],
     'home': ['Home', 'الرئيسية'],
@@ -235,6 +237,65 @@ class Strings {
       'Match your mosque or a trusted timetable such as Al-Maaref.',
       'طابقه مع مسجدك أو مع جدول تثق به مثل شبكة المعارف.',
     ],
+    // Object
+    'methodQr': ['QR code', 'رمز'],
+    'methodObject': ['Photo of an object', 'صورة شيء'],
+    'backupQr': ['Backup: your QR code', 'البديل: رمزك'],
+    'objectIntro': [
+      'Choose something fixed that makes you get up, such as the bathroom sink. Do not use something you can carry to bed. Take the photos with the light on, as it will be at Fajr.',
+      'اختر شيئًا ثابتًا يجعلك تنهض، مثل مغسلة الحمّام، لا شيئًا يمكنك حمله إلى السرير. التقط الصور والضوء مضاء كما سيكون وقت الفجر.',
+    ],
+    'objectName': ['What is it?', 'ما هو؟'],
+    'objectDefault': ['Bathroom sink', 'مغسلة الحمّام'],
+    'takePhotos': ['Take the photos', 'التقط الصور'],
+    'retakePhotos': ['Take new photos', 'التقط صورًا جديدة'],
+    'takePhoto': ['Take photo', 'التقط صورة'],
+    'light': ['Light', 'الضوء'],
+    'testObject': ['Test it now', 'اختبره الآن'],
+    'objectTested': [
+      'Tested. Your alarm uses this.',
+      'تم الاختبار، وسيستخدمه منبهك.',
+    ],
+    'objectUntested': [
+      'Not tested yet. Until the test works, your alarm uses your QR code. Without a QR code there is no challenge.',
+      'لم يُختبر بعد. إلى أن ينجح الاختبار سيستخدم منبهك الرمز. ومن دون رمز لن يكون هناك تحدٍّ.',
+    ],
+    'objectWorks': ['It recognised your object', 'تعرّف على الشيء الذي اخترته'],
+    'objectNoBackup': [
+      'Create a QR code as a backup, in case the camera does not recognise your object.',
+      'أنشئ رمزًا احتياطيًا في حال لم تتعرف الكاميرا على الشيء الذي اخترته.',
+    ],
+    'deleteObject': ['Delete the photos', 'احذف الصور'],
+    'deleteObjectAsk': [
+      'The photos will be deleted from this phone and cannot be recovered. Delete them?',
+      'ستُحذف الصور من هذا الهاتف ولا يمكن استعادتها. هل تريد حذفها؟',
+    ],
+    'objectStep': [
+      'Photo {} of your object. Fill the square and change the angle a little each time.',
+      'الصورة {} للشيء. املأ المربع وغيّر الزاوية قليلًا كل مرة.',
+    ],
+    'bedStep': [
+      'Photo {} from your bed. Show what is around it, so the app knows what is NOT your object.',
+      'الصورة {} من سريرك. صوّر ما حوله ليعرف التطبيق ما ليس هو الشيء المطلوب.',
+    ],
+    'objectTooSimilar': [
+      'These photos look too much alike. Choose another object or take them more carefully.',
+      'هذه الصور متشابهة جدًا. اختر شيئًا آخر أو التقطها بعناية أكبر.',
+    ],
+    'objectSaveFailed': [
+      'The photos could not be saved. Try again.',
+      'تعذر حفظ الصور. حاول مجددًا.',
+    ],
+    'objectHint': [
+      'Fill the square with: {}. Hold still.',
+      'املأ المربع بـ: {}. ثبّت الهاتف.',
+    ],
+    'objectMissing': [
+      'The photos are missing. Use your QR code or the emergency option.',
+      'الصور غير موجودة. استخدم رمزك أو خيار الطوارئ.',
+    ],
+    'useQr': ['Use my QR code', 'استخدم رمزي'],
+    'objectTitle': ['Get up and find it', 'انهض وابحث عنه'],
     // QR
     'createQr': ['Create my code', 'إنشاء رمزي'],
     'qrIntro': [
@@ -294,8 +355,8 @@ class Strings {
     'check3': ['Intend to wake up for Fajr', 'اعقد النية على الاستيقاظ للفجر'],
     'check4': ['Put the phone away from the bed', 'ضع الهاتف بعيدًا عن السرير'],
     'check5': [
-      'Check that the QR code is in its place',
-      'تأكد أن الرمز في مكانه',
+      'Check your QR code or object',
+      'تأكد من رمزك أو الشيء الذي اخترته',
     ],
     'check6': ['Go to sleep on time', 'نم في الوقت المحدد'],
     'windDownTitle': ['Time to wind down', 'حان وقت الاستعداد للنوم'],
@@ -336,8 +397,8 @@ class Strings {
     'longestStreak': ['Longest streak', 'أطول تتابع'],
     'wakeUps': ['Successful wake-ups', 'مرات الاستيقاظ'],
     'missed': ['Missed', 'فائتة'],
-    'qrRate': ['QR completed', 'إكمال الرمز'],
-    'avgScan': ['Average time to scan', 'متوسط وقت المسح'],
+    'qrRate': ['Challenge completed', 'إكمال التحدي'],
+    'avgScan': ['Average time to finish', 'متوسط وقت الإكمال'],
     'prayerRate': ['Prayers confirmed', 'الصلوات المؤكدة'],
     'last8weeks': [
       'Wake-ups per week, last 8 weeks',
@@ -357,8 +418,8 @@ class Strings {
     'diagnostics': ['Alarm check', 'فحص المنبه'],
     'privacy': ['Privacy', 'الخصوصية'],
     'privacyText': [
-      'No account, ads or analytics. Settings, statistics and your QR code stay on this phone. Only your rounded location or city is sent to AlAdhan to look up prayer times.',
-      'بلا حساب أو إعلانات أو تتبع. تبقى الإعدادات والإحصاءات ورمزك على هذا الهاتف. يُرسل موقعك المقرّب أو مدينتك فقط إلى AlAdhan لمعرفة المواقيت.',
+      'No account, ads or analytics. Settings, statistics, your QR code and your photos stay on this phone. Only your rounded location or city is sent to AlAdhan to look up prayer times.',
+      'بلا حساب أو إعلانات أو تتبع. تبقى الإعدادات والإحصاءات ورمزك وصورك على هذا الهاتف. يُرسل موقعك المقرّب أو مدينتك فقط إلى AlAdhan لمعرفة المواقيت.',
     ],
     // Diagnostics
     'd_alarmKit': ['Alarm permission', 'إذن المنبه'],
@@ -369,7 +430,7 @@ class Strings {
     'd_alarmVolume': ['Alarm volume is on', 'صوت المنبه مفعّل'],
     'd_camera': ['Camera for scanning', 'الكاميرا للمسح'],
     'd_next': ['Next alarm confirmed', 'المنبه القادم مؤكد'],
-    'd_qr': ['QR challenge ready', 'تحدي الرمز جاهز'],
+    'd_qr': ['Wake-up challenge ready', 'تحدي الاستيقاظ جاهز'],
     'd_test': ['Alarm test completed', 'اكتمل اختبار المنبه'],
     'd_expiry': ['App expires on {}', 'تنتهي صلاحية التطبيق في {}'],
     'd_missing': [

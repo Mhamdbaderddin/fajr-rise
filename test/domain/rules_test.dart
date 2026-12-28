@@ -103,7 +103,7 @@ void main() {
 
     test('no data gives no rates instead of 0%', () {
       final stats = WakeStats.from(const []);
-      expect(stats.qrCompletionRate, isNull);
+      expect(stats.challengeRate, isNull);
       expect(stats.prayerCompletionRate, isNull);
       expect(stats.averageTimeToScan, isNull);
     });
@@ -125,7 +125,7 @@ void main() {
       expect(stats.averageTimeToScan, const Duration(minutes: 4));
       expect(stats.currentStreak, 1);
       expect(stats.longestStreak, 2);
-      expect(stats.qrCompletionRate, closeTo(0.6, 1e-9));
+      expect(stats.challengeRate, closeTo(0.6, 1e-9));
     });
 
     test('an override does not break a streak', () {

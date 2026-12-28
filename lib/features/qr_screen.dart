@@ -9,6 +9,7 @@ import '../app/controller.dart';
 import '../app/widgets.dart';
 import '../domain/qr_challenge.dart';
 import '../platform/alarm_engine.dart';
+import 'object_setup.dart';
 
 class QrScreen extends StatelessWidget {
   const QrScreen({super.key});
@@ -32,7 +33,7 @@ class QrSetup extends StatelessWidget {
 
     Future<void> create() => c.change(
       (d) => d
-        ..qrEnabled = true
+        ..challengeEnabled = true
         ..qr = QrIdentity.generate(
           placeLabel: qr?.placeLabel ?? s.t('qrPlaceDefault'),
         ),
@@ -75,11 +76,12 @@ class QrSetup extends StatelessWidget {
         Card(
           child: SwitchListTile(
             title: Text(s.t('qrChallenge')),
-            value: c.data.qrEnabled,
-            onChanged: (v) => c.change((d) => d.qrEnabled = v),
+            value: c.data.challengeEnabled,
+            onChanged: (v) => c.change((d) => d.challengeEnabled = v),
           ),
         ),
-        if (c.data.qrEnabled) ...[
+        if (c.data.challengeEnabled && c.objectSupported) const ObjectSetup(),
+        if (c.data.challengeEnabled) ...[
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(s.t('qrIntro')),

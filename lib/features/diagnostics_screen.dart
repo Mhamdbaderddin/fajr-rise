@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/controller.dart';
 import '../app/widgets.dart';
+import '../domain/challenge_method.dart';
 import '../platform/alarm_engine.dart';
 
 class DiagnosticsScreen extends StatefulWidget {
@@ -97,7 +98,7 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
               row(s.t('d_next'), status.health == AlarmHealth.ready),
               if ((report?.missing.length ?? 0) > 0)
                 row(s.f('d_missing', report!.missing.length), false, c.refresh),
-              row(s.t('d_qr'), c.data.qrEnabled && c.data.qr != null),
+              row(s.t('d_qr'), c.data.method != ChallengeMethod.none),
               row(s.t('d_test'), c.data.testedAt != null),
               if (expiry != null)
                 row(

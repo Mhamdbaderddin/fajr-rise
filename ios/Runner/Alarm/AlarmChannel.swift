@@ -60,6 +60,13 @@ final class AlarmChannel {
       }
     case "scan":
       scan(call, result)
+    case "objectSetup":
+      openObjectCamera(.setup, call, result)
+    case "objectMatch":
+      openObjectCamera(.match, call, result)
+    case "objectRemove":
+      ObjectPhotos.remove()
+      result(nil)
     case "setReminders":
       let items = call.arguments as? [[String: Any]] ?? []
       run(result) {
@@ -149,16 +156,28 @@ final class AlarmChannel {
 
   private func scan(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     let texts = call.arguments as? [String: Any]
+    let scanner = QrScanController(
+      hint: texts?["hint"] as? String ?? "",
+      noCamera: texts?["noCamera"] as? String ?? ""
+    ) { result($0) }
+    present(scanner, result)
+  }
+
+  private func openObjectCamera(
+    _ mode: ObjectCameraController.Mode, _ call: FlutterMethodCall,
+    _ result: @escaping FlutterResult
+  ) {
+    let texts = call.arguments as? [String: String] ?? [:]
+    present(ObjectCameraController(mode: mode, texts: texts) { result($0) }, result)
+  }
+
+  private func present(_ screen: UIViewController, _ result: FlutterResult) {
     let window = UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first(where: \.isKeyWindow)
     guard let root = window?.rootViewController else {
       return result(FlutterError(code: "SYSTEM_ERROR", message: "No window", details: nil))
     }
-    let scanner = QrScanController(
-      hint: texts?["hint"] as? String ?? "",
-      noCamera: texts?["noCamera"] as? String ?? ""
-    ) { result($0) }
-    root.present(scanner, animated: true)
+    root.present(screen, animated: true)
   }
 
   private func badArguments(_ result: FlutterResult) {

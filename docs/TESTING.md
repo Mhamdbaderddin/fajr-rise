@@ -16,6 +16,7 @@ Each result has one of three levels. A pass at one level says nothing about the 
 | Screens in English and Arabic, light and dark | On every change | App start only | Not tested |
 | Android alarm: closed, locked, Doze, restart, snooze, permission removed | – | On every change, Android 10, 12 and 15 | **Not tested** |
 | Android camera scan, vibration, volume, clock and time-zone change | – | Not tested | **Not tested** |
+| iPhone object matching | – | Apple's real comparison on sample pictures (on a Mac, not a phone) | **Not tested** |
 | iPhone alarm, scan, sounds, 7-day expiry | – | Compiled only | **Not tested** |
 
 The current results are in the repository's **Actions** tab.
@@ -40,6 +41,14 @@ Then with the real alarm. Use **Set Fajr time by hand** for a time soon from now
 - [ ] Press **Stop** without scanning: the backup rings, then the rescue.
 - [ ] Scan after the first alarm: backup and rescue do **not** ring.
 - [ ] The next Fajr time matches your trusted timetable.
+
+Object challenge, if you use it:
+
+- [ ] It recognises the object at Fajr, with only the light you normally use.
+- [ ] It recognises it 10 times out of 10 from slightly different angles.
+- [ ] From your bed, it never turns green, whatever you point it at.
+- [ ] A similar object in another room is refused.
+- [ ] After a minute without a match, **Use my QR code** appears and works.
 
 Expiry, only while another alarm protects you:
 

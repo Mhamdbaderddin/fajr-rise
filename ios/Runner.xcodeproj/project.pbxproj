@@ -16,6 +16,9 @@
 		FAB000000000000000000007 /* LocationOnce.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000007 /* LocationOnce.swift */; };
 		FAB000000000000000000008 /* Notifications.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000008 /* Notifications.swift */; };
 		FAB000000000000000000009 /* QrScanController.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000009 /* QrScanController.swift */; };
+		FAB000000000000000000013 /* ObjectMatcher.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000013 /* ObjectMatcher.swift */; };
+		FAB000000000000000000014 /* ObjectPhotos.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000014 /* ObjectPhotos.swift */; };
+		FAB000000000000000000015 /* ObjectCameraController.swift */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000015 /* ObjectCameraController.swift */; };
 		FAB000000000000000000010 /* dawn.wav */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000010 /* dawn.wav */; };
 		FAB000000000000000000011 /* rise.wav */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000011 /* rise.wav */; };
 		FAB000000000000000000012 /* strong.wav */ = {isa = PBXBuildFile; fileRef = FAF000000000000000000012 /* strong.wav */; };
@@ -63,6 +66,9 @@
 		FAF000000000000000000007 /* LocationOnce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocationOnce.swift; path = Alarm/LocationOnce.swift; sourceTree = "<group>"; };
 		FAF000000000000000000008 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Notifications.swift; path = Alarm/Notifications.swift; sourceTree = "<group>"; };
 		FAF000000000000000000009 /* QrScanController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QrScanController.swift; path = Alarm/QrScanController.swift; sourceTree = "<group>"; };
+		FAF000000000000000000013 /* ObjectMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ObjectMatcher.swift; path = Alarm/ObjectMatcher.swift; sourceTree = "<group>"; };
+		FAF000000000000000000014 /* ObjectPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ObjectPhotos.swift; path = Alarm/ObjectPhotos.swift; sourceTree = "<group>"; };
+		FAF000000000000000000015 /* ObjectCameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ObjectCameraController.swift; path = Alarm/ObjectCameraController.swift; sourceTree = "<group>"; };
 		FAF000000000000000000010 /* dawn.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = dawn.wav; path = ../../sounds/res/raw/dawn.wav; sourceTree = "<group>"; };
 		FAF000000000000000000011 /* rise.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = rise.wav; path = ../../sounds/res/raw/rise.wav; sourceTree = "<group>"; };
 		FAF000000000000000000012 /* strong.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = strong.wav; path = ../../sounds/res/raw/strong.wav; sourceTree = "<group>"; };
@@ -155,6 +161,9 @@
 				FAF000000000000000000007 /* LocationOnce.swift */,
 				FAF000000000000000000008 /* Notifications.swift */,
 				FAF000000000000000000009 /* QrScanController.swift */,
+				FAF000000000000000000013 /* ObjectMatcher.swift */,
+				FAF000000000000000000014 /* ObjectPhotos.swift */,
+				FAF000000000000000000015 /* ObjectCameraController.swift */,
 				FAF000000000000000000010 /* dawn.wav */,
 				FAF000000000000000000011 /* rise.wav */,
 				FAF000000000000000000012 /* strong.wav */,
@@ -330,6 +339,9 @@
 				FAB000000000000000000007 /* LocationOnce.swift */,
 				FAB000000000000000000008 /* Notifications.swift */,
 				FAB000000000000000000009 /* QrScanController.swift */,
+				FAB000000000000000000013 /* ObjectMatcher.swift */,
+				FAB000000000000000000014 /* ObjectPhotos.swift */,
+				FAB000000000000000000015 /* ObjectCameraController.swift */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 			);

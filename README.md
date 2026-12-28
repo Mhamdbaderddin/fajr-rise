@@ -74,6 +74,8 @@ Windows cannot compile an iPhone app, and Apple's free signing lasts **7 days**.
 - **QR code:** create it, print it or show it on another device, and put it near the bathroom or prayer area. Then use **Test my code**. Creating a new code makes the old one invalid.
 - **Alarm check:** open **Settings → Alarm check**, fix anything marked red, and run the one-minute test with the phone locked.
 
+- **Photo of an object (iPhone):** under **Wake-up challenge**, choose **Photo of an object** instead of the QR code. Take 4 photos of something fixed, such as the bathroom sink, and 3 from your bed, then test it. When the alarm rings, point the live camera at the object. Your QR code is offered as a backup after a minute.
+
 ## Permissions
 
 | Permission | Why |
@@ -81,7 +83,7 @@ Windows cannot compile an iPhone app, and Apple's free signing lasts **7 days**.
 | Alarms (iOS), exact alarms (Android) | To ring at the right time |
 | Notifications | Alarm screen on Android, bedtime reminders |
 | Full-screen display (Android 14+) | To show the alarm over the lock screen |
-| Camera | To scan the code. Pictures are not saved or sent |
+| Camera | To scan the code or recognise your object. The object's photos are saved only on the phone; nothing is sent |
 | Approximate location | Optional. Read once, when you ask |
 
 ## Known limits
@@ -90,6 +92,7 @@ Windows cannot compile an iPhone app, and Apple's free signing lasts **7 days**.
 - The alarm stops working if you remove its permission or force-stop it on Android. Some Android makers' battery savers block alarm apps.
 - Open the app at least every two weeks. It reminds you before the planned alarms run out.
 - Someone determined can scan a photo of their own code. The app cannot detect that.
+- The object challenge is a comparison, not proof. It can miss your object, especially in poor light, and a photo of the object on another screen may fool it. Use the QR code if you want the strictest check. It is not available on Android yet.
 - Time asleep is counted from "I'm going to bed" to the finished challenge. It is not measured.
 - Not built yet: importing your own sound or Adhan, and a permanent weekly alarm for a manual Fajr time.
 
@@ -108,4 +111,4 @@ Not possible at $0. The App Store and TestFlight need a paid Apple membership, a
 
 ## Privacy
 
-Settings, history and your QR code stay on the phone. The only outside service is AlAdhan, which receives your rounded location or city, the month and the calculation method. As with any website, it also sees your IP address.
+Settings, history, your QR code and your object's photos stay on the phone. The photos are left out of iCloud and computer backups. The only outside service is AlAdhan, which receives your rounded location or city, the month and the calculation method. As with any website, it also sees your IP address.

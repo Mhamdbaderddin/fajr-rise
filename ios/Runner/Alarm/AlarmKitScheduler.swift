@@ -151,7 +151,7 @@ enum AlarmKitScheduler {
     let scan = AlarmButton(
       text: LocalizedStringResource(stringLiteral: request.scanLabel),
       textColor: .black,
-      systemImageName: "qrcode.viewfinder")
+      systemImageName: "camera.viewfinder")
     // From iOS 26.1 the system draws the stop button itself.
     if #available(iOS 26.1, *) {
       return AlarmPresentation.Alert(
